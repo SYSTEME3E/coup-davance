@@ -132,6 +132,11 @@ body.ss .wrap>header.top{display:none}
 .ss .mh.mhb .tt .t img{width:78px;height:78px}
 .tbdg{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);color:#fff;font:800 24px "Bricolage Grotesque",sans-serif;letter-spacing:.02em}
 .mhb .mhd{padding:0 12px 18px}
+.mhb .scr small.tel{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:10px}
+.mhb .scr small.tel span{font:500 13px "Hanken Grotesk",system-ui,sans-serif;color:rgba(255,255,255,.85)}
+.mhb .scr small.tel b{font:700 22px/1.1 "Hanken Grotesk",system-ui,sans-serif;color:#fff;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.mhb .scr small.tel b .ld{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF4D5E;margin-right:7px;vertical-align:middle;animation:pl 1.2s infinite}
+.ss .mh.mhb .tt .t .crn{display:inline-flex;align-items:center;gap:6px;margin-top:-2px;color:#fff;font:700 16px "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 </style>
 </head><body class="ss"><div class="wrap">
 <header class="top"><a class="logo" href="index.html"><img src="icons/icon-192.png" alt="" width="34" height="34"><span>PRONOST<b>BET</b></span></a><span id="who" hidden></span></header>
@@ -226,10 +231,18 @@ window.tlErr=i=>{let a=[];try{a=JSON.parse(i.dataset.alt||"[]")}catch(e){}
   if(!i.dataset.r&&i.dataset.u0){i.dataset.r="1";i.referrerPolicy="strict-origin-when-cross-origin";i.src=i.dataset.u0+(i.dataset.u0.indexOf("?")<0?"?":"&")+"r=1";return}
   const w=document.createElement("span");w.className="tbdg";w.textContent=i.dataset.n;i.replaceWith(w)};
 let SSF=null;
+let CR=null;
+const cornersNow=()=>{const n=v=>{const x=parseInt(v,10);return isNaN(x)?null:x};
+  try{const st=SSR&&typeof mvStats==="function"?mvStats(SSR):[],c=st.find(x=>/corner/i.test(x.k||x.l||""));if(c&&(c.h!=null||c.a!=null))return[n(c.h)||0,n(c.a)||0]}catch(e){}
+  try{const H=d&&d.statistics&&d.statistics.find(x=>x.team===d.home.id),A=d&&d.statistics&&d.statistics.find(x=>x.team===d.away.id);
+    if(H&&A&&H.stats&&A.stats&&(H.stats["Corner Kicks"]!=null||A.stats["Corner Kicks"]!=null))return[n(H.stats["Corner Kicks"])||0,n(A.stats["Corner Kicks"])||0]}catch(e){}
+  try{const f=pr&&pr.final_stats&&pr.final_stats.corners;if(f&&(f[0]!=null||f[1]!=null))return[n(f[0])||0,n(f[1])||0]}catch(e){}
+  return null};
+const CRN='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 21V3" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5 4l9 3.5L5 11z" fill="#4ADE80"/><path d="M8 21A9 9 0 0 1 17 12" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" fill="none" transform="translate(2 0)"/></svg>';
 const team=(side)=>{const t=(d&&d[side])||{};let sm=null;try{sm=SSR&&typeof ssMatch==="function"?ssMatch(SSR):null}catch(e){}
   const k=side==="home"?"hl":"al",us=[t.logo,meta&&meta[side+"_logo"],sm&&sm[k],SSF&&SSF[k]].filter((u,i,a)=>u&&a.indexOf(u)===i),nm=initials(pr[side]);
   const im=us.length?'<img src="'+esc(us[0])+'" alt="" referrerpolicy="no-referrer" draggable="false" data-n="'+esc(nm)+'" data-u0="'+esc(us[0])+'" data-alt="'+esc(JSON.stringify(us.slice(1)))+'" onload="if(this.naturalWidth<3)tlErr(this)" onerror="tlErr(this)">':badge(pr[side]);
-  return '<div class="t'+(lead===side?' win':'')+'">'+im+'<b>'+esc(pr[side])+'</b></div>'};
+  return '<div class="t'+(lead===side?' win':'')+'">'+im+'<b>'+esc(pr[side])+'</b>'+(CR?'<span class="crn" title="Corners">'+CRN+CR[side==="home"?0:1]+'</span>':'')+'</div>'};
 const isLive=()=>(d&&LIVE.includes(d.status))||(!!pr.live_status&&!(pr.settled_at));
 // Cotes du marché (Pinnacle) : affichées seulement si l'interrupteur serveur est activé, avant le match, pour un pronostic débloqué
 let oddsFor=null,oddsOk=false,oddsAt=0;
@@ -525,13 +538,14 @@ const cdTxt=t=>{let s=Math.max(0,Math.floor((new Date(t)-Date.now())/1e3));const
 setInterval(()=>{const e=document.getElementById("cd");if(!e||!pr)return;if(new Date(pr.kickoff)<=Date.now()){(document.getElementById("cdw")||e).remove();return}e.textContent=cdTxt(pr.kickoff)},1000);
 const draw=()=>{
   drawForme();
+  CR=(isLive()||pr.settled_at||(d&&DONE.includes(d.status)))?cornersNow():null;
   const lgLogo=(d&&d.league&&d.league.logo)||(meta&&meta.league_logo);
   let center="";
   const g=d&&d.goals&&d.goals.home!=null?d.goals:(pr.live_status?{home:pr.live_home,away:pr.live_away}:null);
   if(pr.settled_at&&pr.final_home!=null)center='<div class="scr">'+S(pr.final_home,pr.final_away)+'<small>Terminé</small></div>';
   else if(isLive()){const ht=(d&&d.status==="HT")||pr.live_status==="HT",mn=(d&&d.elapsed)||pr.live_minute;
     const hasG=g&&g.home!=null&&g.away!=null;
-    center='<div class="scr live">'+(hasG?S(g.home,g.away):'– –')+'<small><span class="lv"><i></i>'+(ht?"MI-TEMPS":hasG?"EN COURS":"MATCH EN LIVE")+'</span>'+(!ht&&mn?' '+mn+'’':"")+'</small></div>'}
+    center='<div class="scr live">'+(hasG?S(g.home,g.away):'– –')+'<small class="tel">'+(ht?'<b>Mi-temps</b>':mn?'<span>Temps écoulé :</span><b>'+esc(mn)+'’</b>':'<b><i class="ld"></i>En direct</b>')+'</small></div>'}
   else if(d&&DONE.includes(d.status)&&g)center='<div class="scr">'+S(g.home,g.away)+'<small>Terminé</small></div>';
   else if(new Date(pr.kickoff)<Date.now())center='<div class="scr">– –<small>Résultat en attente</small></div>';
   else center='<div class="scr vs">VS<small id="cdw">Démarre dans<br><b id="cd" class="cdt">'+cdTxt(pr.kickoff)+'</b></small></div>';
