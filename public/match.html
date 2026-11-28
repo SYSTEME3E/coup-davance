@@ -94,10 +94,26 @@ html[data-tab=p] .pn-p,html[data-tab=f] .pn-f,html[data-tab=l] .pn-l,html[data-t
 .mh .lgh .lgl{justify-content:center}
 .mh .lgd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:14px;opacity:.95}
 .mh .cdp{background:#E8283B;color:#fff;font-weight:800;font-size:14px;line-height:1;font-family:inherit;font-variant-numeric:tabular-nums;letter-spacing:.03em;padding:6px 12px;border-radius:99px}
-</style></head><body class="ss"><div class="wrap">
+</style><style>
+body.ss .wrap>header.top{display:none}
+.mhw{position:relative;margin:0 calc(-1*var(--gut,16px))}
+.mback{position:absolute;left:6px;top:8px;z-index:3;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;text-decoration:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.mback:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.ss .mh.mhb{background-color:#1A1448;background-size:cover;background-position:center;background-repeat:no-repeat;border-radius:0;margin:0;min-height:300px;display:flex;flex-direction:column;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.mhb .mhh{text-align:center;padding:12px 64px 0}
+.mhb .mht{display:block;font:800 19px/1.25 "Bricolage Grotesque","Hanken Grotesk",sans-serif;color:#fff}
+.mhb .mhr{display:block;margin-top:10px;font:700 15px "Hanken Grotesk",sans-serif;color:#fff;opacity:.95}
+.ss .mh.mhb .tt{padding:34px 12px 8px;flex:1;align-items:center}
+.mhb .scr.vs{font-size:34px}
+.mhb .scr small{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.mhb .cdt{display:inline-block;margin-top:6px;font:800 18px "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#fff}
+.mhb .mhd{text-align:center;padding:0 12px 16px;font:700 16px "Hanken Grotesk",sans-serif;color:#fff}
+.ss .mhb .scr.live{color:#fff}
+</style>
+</head><body class="ss"><div class="wrap">
 <header class="top"><a class="logo" href="index.html"><img src="icons/icon-192.png" alt="" width="34" height="34"><span>PRONOST<b>BET</b></span></a><span id="who" hidden></span></header>
-<a class="back" href="dashboard.html" id="back">← Retour aux matchs</a>
-<div id="mh"><p class="sub">Chargement du match…</p></div>
+<div class="mhw"><a class="mback" href="dashboard.html" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div id="mh"><p class="sub">Chargement du match…</p></div></div>
 <div id="sl"></div>
 <nav class="mt" id="mt" aria-label="Sections du match"><button type="button" data-t="p" class="on">Pronostics</button><button type="button" data-t="f">Forme récente</button><button type="button" data-t="l">Compositions</button><button type="button" data-t="c">Classement</button><button type="button" data-t="s">Statistiques</button></nav>
 <div id="odds" class="pn pn-p"></div>
@@ -431,10 +447,57 @@ const stand=async()=>{
 const CTRY={"Spain": "Espagne", "England": "Angleterre", "Italy": "Italie", "Germany": "Allemagne", "France": "France", "Portugal": "Portugal", "Netherlands": "Pays-Bas", "Brazil": "Brésil", "USA": "États-Unis", "Belgium": "Belgique", "Turkey": "Turquie", "Scotland": "Écosse", "Argentina": "Argentine", "World": "Monde", "Europe": "Europe"};
 const lgFull=(l,round)=>{const m=String(l||"").match(/^(.*?)\s*[\(\[]\s*([^)\]]+?)\s*[\)\]]\s*$/),name=(m?m[1]:String(l||"")).trim(),c=m?(CTRY[m[2].trim()]||m[2].trim()):"",rs=String(round||""),n=/final|round of|play-?off|group|knockout|qualif|\d\/\d/i.test(rs)?null:rs.match(/\d+/);
   return[c,name,n?"Tour "+n[0]:""].filter(Boolean).join(". ")};
+
+// ---- Fond du match : drapeau du pays + gradins + pelouse (SVG, généré selon le championnat) ----
+const FLAGS={
+ spain:'<rect width="90" height="60" fill="#C60B1E"/><rect y="15" width="90" height="30" fill="#FFC400"/>',
+ england:'<rect width="90" height="60" fill="#fff"/><rect x="38" width="14" height="60" fill="#CE1124"/><rect y="23" width="90" height="14" fill="#CE1124"/>',
+ italy:'<rect width="30" height="60" fill="#009246"/><rect x="30" width="30" height="60" fill="#fff"/><rect x="60" width="30" height="60" fill="#CE2B37"/>',
+ germany:'<rect width="90" height="20" fill="#000"/><rect y="20" width="90" height="20" fill="#DD0000"/><rect y="40" width="90" height="20" fill="#FFCE00"/>',
+ france:'<rect width="30" height="60" fill="#0055A4"/><rect x="30" width="30" height="60" fill="#fff"/><rect x="60" width="30" height="60" fill="#EF4135"/>',
+ portugal:'<rect width="36" height="60" fill="#006600"/><rect x="36" width="54" height="60" fill="#FF0000"/><circle cx="36" cy="30" r="10" fill="#FFCC00"/>',
+ netherlands:'<rect width="90" height="20" fill="#AE1C28"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#21468B"/>',
+ belgium:'<rect width="30" height="60" fill="#000"/><rect x="30" width="30" height="60" fill="#FAE042"/><rect x="60" width="30" height="60" fill="#ED2939"/>',
+ brazil:'<rect width="90" height="60" fill="#009C3B"/><path d="M45 6 84 30 45 54 6 30Z" fill="#FFDF00"/><circle cx="45" cy="30" r="13" fill="#002776"/>',
+ scotland:'<rect width="90" height="60" fill="#0065BF"/><path d="M0 0 90 60M90 0 0 60" stroke="#fff" stroke-width="9"/>',
+ argentina:'<rect width="90" height="60" fill="#74ACDF"/><rect y="20" width="90" height="20" fill="#fff"/><circle cx="45" cy="30" r="5" fill="#F6B40E"/>',
+ turkey:'<rect width="90" height="60" fill="#E30A17"/><circle cx="33" cy="30" r="15" fill="#fff"/><circle cx="37.5" cy="30" r="12" fill="#E30A17"/><circle cx="52" cy="30" r="4.5" fill="#fff"/>',
+ usa:'<rect width="90" height="60" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>'<rect y="'+(i*60/13).toFixed(2)+'" width="90" height="'+(60/13).toFixed(2)+'" fill="#B22234"/>').join("")+'<rect width="36" height="32.3" fill="#3C3B6E"/>',
+ europe:'<rect width="90" height="60" fill="#003399"/>'+Array.from({length:12},(_,i)=>'<circle cx="'+(45+17*Math.sin(i*Math.PI/6)).toFixed(1)+'" cy="'+(30-17*Math.cos(i*Math.PI/6)).toFixed(1)+'" r="2.2" fill="#FFCC00"/>').join(""),
+ mexico:'<rect width="30" height="60" fill="#006847"/><rect x="30" width="30" height="60" fill="#fff"/><rect x="60" width="30" height="60" fill="#CE1126"/><circle cx="45" cy="30" r="6" fill="#8C6D3F"/>',
+ switzerland:'<rect width="90" height="60" fill="#D52B1E"/><rect x="39" y="12" width="12" height="36" fill="#fff"/><rect x="27" y="24" width="36" height="12" fill="#fff"/>',
+ austria:'<rect width="90" height="20" fill="#ED2939"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#ED2939"/>',
+ denmark:'<rect width="90" height="60" fill="#C60C30"/><rect x="26" width="9" height="60" fill="#fff"/><rect y="25.5" width="90" height="9" fill="#fff"/>',
+ sweden:'<rect width="90" height="60" fill="#006AA7"/><rect x="26" width="10" height="60" fill="#FECC00"/><rect y="25" width="90" height="10" fill="#FECC00"/>',
+ poland:'<rect width="90" height="30" fill="#fff"/><rect y="30" width="90" height="30" fill="#DC143C"/>'};
+const FLAGKEY={spain:"spain",espagne:"spain",england:"england",angleterre:"england",italy:"italy",italie:"italy",germany:"germany",allemagne:"germany",france:"france",portugal:"portugal",netherlands:"netherlands","pays-bas":"netherlands",belgium:"belgium",belgique:"belgium",brazil:"brazil","brésil":"brazil",bresil:"brazil",scotland:"scotland","écosse":"scotland",ecosse:"scotland",argentina:"argentina",argentine:"argentina",turkey:"turkey",turquie:"turkey",usa:"usa","états-unis":"usa","etats-unis":"usa","united states":"usa",europe:"europe",mexico:"mexico",mexique:"mexico",switzerland:"switzerland",suisse:"switzerland",austria:"austria",autriche:"austria",denmark:"denmark",danemark:"denmark",sweden:"sweden","suède":"sweden",suede:"sweden",poland:"poland",pologne:"poland"};
+const lgCountry=l=>{const m=String(l||"").match(/[\(\[]\s*([^)\]]+?)\s*[\)\]]\s*$/);return m?m[1].trim():""};
+const heroBg=l=>{
+  const fk=FLAGKEY[lgCountry(l).toLowerCase()],fl=fk?FLAGS[fk]:"";
+  const par=/^(spain|england|italy|germany|france|netherlands|belgium|scotland|austria|denmark|sweden|poland)$/.test(fk)?"none":"xMidYMid slice";
+  const stripes=Array.from({length:8},(_,i)=>i%2?'':'<rect x="'+(i*45)+'" y="222" width="45" height="78" fill="#fff" opacity=".06"/>').join("");
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">'
+  +'<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1458"/><stop offset="1" stop-color="#171040"/></linearGradient>'
+  +'<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D4A22"/><stop offset="1" stop-color="#1F8A3A"/></linearGradient>'
+  +'<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>'
+  +'<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+  +'<mask id="m"><rect y="92" width="360" height="136" fill="url(#d)"/></mask>'
+  +'<pattern id="p" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="1.3" fill="#000" opacity=".35"/><rect width="1.3" height="6" fill="#000" opacity=".28"/></pattern></defs>'
+  +'<rect width="360" height="300" fill="url(#a)"/>'
+  +'<path d="M0 34Q180 6 360 34V104H0Z" fill="#4A2A78" opacity=".55"/><path d="M0 34Q180 6 360 34V104H0Z" fill="url(#p)"/>'
+  +'<path d="M0 34Q180 6 360 34" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>'
+  +'<path d="M0 66Q180 40 360 66" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.5"/>'
+  +(fl?'<g mask="url(#m)"><svg x="0" y="92" width="360" height="136" viewBox="0 0 90 60" preserveAspectRatio="'+par+'" opacity=".85">'+fl+'</svg><rect y="92" width="360" height="136" fill="#0D0830" opacity=".28"/></g>':'')
+  +'<rect y="222" width="360" height="78" fill="url(#b)"/>'+stripes
+  +'<rect y="222" width="360" height="2" fill="#fff" opacity=".18"/>'
+  +'<rect width="360" height="300" fill="url(#c)"/></svg>';
+  return "url(\"data:image/svg+xml;utf8,"+encodeURIComponent(svg)+"\")"};
+const lgP=(l,round)=>{const m=String(l||"").match(/^(.*?)\s*[\(\[]\s*([^)\]]+?)\s*[\)\]]\s*$/),name=(m?m[1]:String(l||"")).trim(),c=m?(CTRY[m[2].trim()]||m[2].trim()):"",rs=String(round||"").trim(),isN=!/final|round of|play-?off|group|knockout|qualif|\d\/\d/i.test(rs),n=isN?rs.match(/\d+/):null;
+  return{c,name,r:n?"Tour "+n[0]:(rs&&!isN?rs:"")}};
 const p2=n=>String(n).padStart(2,"0");
 const fmtK=t=>{const x=new Date(t),h=x.getHours(),ap=h>=12?"PM":"AM";return p2(x.getDate())+"."+p2(x.getMonth()+1)+"."+x.getFullYear()+" ("+p2(h%12||12)+":"+p2(x.getMinutes())+" "+ap+")"};
 const cdTxt=t=>{let s=Math.max(0,Math.floor((new Date(t)-Date.now())/1e3));const d=Math.floor(s/86400);s%=86400;return(d?d+"j ":"")+p2(Math.floor(s/3600))+":"+p2(Math.floor(s%3600/60))+":"+p2(s%60)};
-setInterval(()=>{const e=document.getElementById("cd");if(!e||!pr)return;if(new Date(pr.kickoff)<=Date.now()){e.remove();return}e.textContent=cdTxt(pr.kickoff)},1000);
+setInterval(()=>{const e=document.getElementById("cd");if(!e||!pr)return;if(new Date(pr.kickoff)<=Date.now()){(document.getElementById("cdw")||e).remove();return}e.textContent=cdTxt(pr.kickoff)},1000);
 const draw=()=>{
   drawForme();
   const lgLogo=(d&&d.league&&d.league.logo)||(meta&&meta.league_logo);
@@ -446,10 +509,12 @@ const draw=()=>{
     center='<div class="scr live">'+(hasG?S(g.home,g.away):'– –')+'<small><span class="lv"><i></i>'+(ht?"MI-TEMPS":hasG?"EN COURS":"MATCH EN LIVE")+'</span>'+(!ht&&mn?' '+mn+'’':"")+'</small></div>'}
   else if(d&&DONE.includes(d.status)&&g)center='<div class="scr">'+S(g.home,g.away)+'<small>Terminé</small></div>';
   else if(new Date(pr.kickoff)<Date.now())center='<div class="scr">– –<small>Résultat en attente</small></div>';
-  else center='<div class="scr" style="font-size:30px">'+new Date(pr.kickoff).toLocaleTimeString((window.PB?PB.loc():"fr-FR"),{hour:"2-digit",minute:"2-digit"})+'<small>'+new Date(pr.kickoff).toLocaleDateString((window.PB?PB.loc():"fr-FR"),{weekday:"short",day:"numeric",month:"short"})+'</small></div>';
+  else center='<div class="scr vs">VS<small id="cdw">Démarre dans<br><b id="cd" class="cdt">'+cdTxt(pr.kickoff)+'</b></small></div>';
   const upcoming=!pr.settled_at&&!isLive()&&new Date(pr.kickoff)>Date.now();
-  const head='<div class="lgh"><div class="lgl">'+lg(lgLogo,"lgo sm")+'<span>'+esc(lgFull(pr.league,(d&&d.league&&d.league.round)||RND))+'</span></div><div class="lgd">'+(upcoming?'<span id="cd" class="cdp">'+cdTxt(pr.kickoff)+'</span>':'')+'<span>'+esc(fmtK(pr.kickoff))+'</span></div></div>';
-  $("mh").innerHTML='<div class="mh">'+head+'<div class="tt">'+team("home")+center+team("away")+'</div></div>';
+  const P=lgP(pr.league,(d&&d.league&&d.league.round)||RND);
+  const title="Football . "+[P.c,P.name].filter(Boolean).join(". "),sub=[P.r,P.c].filter(Boolean).join(". ");
+  const head='<div class="mhh"><b class="mht">'+esc(title)+'</b>'+(sub?'<span class="mhr">'+esc(sub)+'</span>':'')+'</div>';
+  $("mh").innerHTML='<div class="mh mhb" style=\'background-image:'+heroBg(pr.league)+'\'>'+head+'<div class="tt">'+team("home")+center+team("away")+'</div><div class="mhd">'+esc(fmtK(pr.kickoff))+'</div></div>';
   // Panneau Pronostics : 3 états (avant-match / direct / terminé), calculé à partir du pronostic stocké + score
   const isDone=!!(pr.settled_at&&pr.final_home!=null)||!!(d&&DONE.includes(d.status)&&g),isLv=!isDone&&isLive();
   const sx=d&&d.statistics&&d.statistics.find(s=>d.home&&s.team===d.home.id),sy=d&&d.statistics&&d.statistics.find(s=>d.away&&s.team===d.away.id);
@@ -594,3 +659,4 @@ setInterval(()=>{if(document.hidden||vdBusy||Date.now()<vdNext)return;vdLoad()},
     +'</ul><p class="note" style="margin:8px 0 0"><small>Avis de sites tiers, à titre d’information. Aucun résultat n’est garanti. <a href="jeu-responsable.html">Jeu responsable</a>.</small></p></div>'
 }catch(e){}})();
 </script></body></html>
+
