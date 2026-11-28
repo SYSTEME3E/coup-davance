@@ -132,13 +132,11 @@ body.ss .wrap>header.top{display:none}
 .ss .mh.mhb .tt .t img{width:78px;height:78px}
 .tbdg{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);color:#fff;font:800 24px "Bricolage Grotesque",sans-serif;letter-spacing:.02em}
 .mhb .mhd{padding:0 12px 18px}
-#trk .sx-trk{margin:12px 16px 0}
 </style>
 </head><body class="ss"><div class="wrap">
 <header class="top"><a class="logo" href="index.html"><img src="icons/icon-192.png" alt="" width="34" height="34"><span>PRONOST<b>BET</b></span></a><span id="who" hidden></span></header>
 <div class="mhw"><a class="mback" href="dashboard.html" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 <div id="mh"><p class="sub">Chargement du match…</p></div></div>
-<div id="trk"></div>
 <div id="sl"></div>
 <nav class="mt" id="mt" aria-label="Sections du match"><button type="button" data-t="p" class="on">Pronostics</button><button type="button" data-t="f">Forme récente</button><button type="button" data-t="l">Compositions</button><button type="button" data-t="c">Classement</button><button type="button" data-t="s">Statistiques</button></nav>
 <div id="odds" class="pn pn-p"></div>
@@ -178,16 +176,8 @@ const loadDetail=async()=>{try{const{data,error}=await sb.functions.invoke("matc
 const inPlay=()=>!!(pr&&pr.live_status&&!pr.settled_at); // match en cours : pas d'appel API, on attend le score final
 window.afterUnlock=r=>{pr=r;draw()};
 // Lien vers le suivi en direct SportScore (si ce match a été rapproché par sports_data.link_predictions)
-const trkBox=i=>'<div class="sx-trk"><div class="v"><iframe src="'+esc("https://sportscore.com/api/widget/tracker/?sport=football&id="+encodeURIComponent(i)+"&src="+encodeURIComponent((window.CFG||{}).src||""))+'" title="Suivi du match en direct" loading="lazy" allow="fullscreen" sandbox="allow-same-origin allow-scripts allow-popups"></iframe></div><button type="button" class="sx-trk-b" data-trk>Agrandir</button></div>';
-let TRK_ID=null,TRK_SIG="";
-const drawTrk=()=>{const el=$("trk");if(!el)return;
-  let t=null;try{t=(SSR&&typeof ssPick==="function"?ssPick(SSR,["tracker.id"]):null)||(SSR&&typeof ssMatch==="function"?ssMatch(SSR).mid:null)||TRK_ID}catch(e){t=TRK_ID}
-  const on=!!(t&&pr&&!pr.settled_at&&isLive()),sig=on?String(t):"";
-  if(sig===TRK_SIG)return;  // rien de changé : on ne recharge pas le lecteur (sinon il clignote toutes les 20 s)
-  TRK_SIG=sig;el.innerHTML=on?trkBox(t):""};
-document.addEventListener("click",e=>{const tb=e.target.closest&&e.target.closest("[data-trk]");if(!tb)return;const t=tb.closest(".sx-trk"),f=t.classList.toggle("full");tb.textContent=f?"Réduire":"Agrandir"});
 const linkSide=async()=>{try{const{data}=await sb.rpc("sportscore_link",{p_fixture:id}),l=Array.isArray(data)?data[0]:data;
-  if(!l||!l.slug)return;TRK_ID=l.match_id||null;drawTrk();const live=/live|progress|half|1h|2h|ht/i.test((l.status||"")+" "+(l.status_text||""))&&!/finish|ended/i.test((l.status||"")+" "+(l.status_text||""));
+  if(!l||!l.slug)return;const live=/live|progress|half|1h|2h|ht/i.test((l.status||"")+" "+(l.status_text||""))&&!/finish|ended/i.test((l.status||"")+" "+(l.status_text||""));
   $("sl").innerHTML='<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:10px 0" href="sport.html#match/'+encodeURIComponent(l.slug)+(l.match_id&&l.match_id!==l.slug?"/"+encodeURIComponent(l.match_id):"")+'">'+(live?"🔴 Suivre le match en direct":"Voir le match sur Football en direct")+'</a>'}catch(e){}};
 // 10 derniers matchs de chaque équipe, lus dans notre archive (table match_archive)
 const SFX=["united","town","city","county","rovers","athletic","wanderers","albion","argyle","rvs","utd"];
@@ -557,7 +547,6 @@ const draw=()=>{
   const title="Football . "+[P.c,P.name].filter(Boolean).join(". "),sub=[P.r,P.c].filter(Boolean).join(". ");
   const head='<div class="mhh"><b class="mht">'+esc(title)+'</b>'+(sub?'<span class="mhr">'+esc(sub)+'</span>':'')+'</div>';
   $("mh").innerHTML='<div class="mh mhb" style=\'background-image:'+heroBg(pr.league)+'\'>'+head+'<div class="tt">'+team("home")+center+team("away")+'</div><div class="mhd">'+esc(fmtK(pr.kickoff))+'</div></div>';
-  drawTrk();
   // Panneau Pronostics : 3 états (avant-match / direct / terminé), calculé à partir du pronostic stocké + score
   const isDone=!!(pr.settled_at&&pr.final_home!=null)||!!(d&&DONE.includes(d.status)&&g),isLv=!isDone&&isLive();
   const sx=d&&d.statistics&&d.statistics.find(s=>d.home&&s.team===d.home.id),sy=d&&d.statistics&&d.statistics.find(s=>d.away&&s.team===d.away.id);
@@ -702,3 +691,4 @@ setInterval(()=>{if(document.hidden||vdBusy||Date.now()<vdNext)return;vdLoad()},
     +'</ul><p class="note" style="margin:8px 0 0"><small>Avis de sites tiers, à titre d’information. Aucun résultat n’est garanti. <a href="jeu-responsable.html">Jeu responsable</a>.</small></p></div>'
 }catch(e){}})();
 </script></body></html>
+
