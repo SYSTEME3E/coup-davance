@@ -127,6 +127,11 @@ body.ss .wrap>header.top{display:none}
 .mhb .cdt{margin-top:4px;font:700 17px "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.06em}
 .mhb .mhd{margin-top:auto;padding:0 12px 14px;font:600 14px "Hanken Grotesk",system-ui,sans-serif;opacity:.92}
 .ss .mhb .scr .g,.ss .mhb .scr .g.w{background:none;box-shadow:none;color:#fff;padding:0;border-radius:0}
+.ss .mh.mhb{min-height:340px}
+.ss .mh.mhb .tt{padding:22px 10px 0}
+.ss .mh.mhb .tt .t img{width:78px;height:78px}
+.tbdg{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);color:#fff;font:800 24px "Bricolage Grotesque",sans-serif;letter-spacing:.02em}
+.mhb .mhd{padding:0 12px 18px}
 </style>
 </head><body class="ss"><div class="wrap">
 <header class="top"><a class="logo" href="index.html"><img src="icons/icon-192.png" alt="" width="34" height="34"><span>PRONOST<b>BET</b></span></a><span id="who" hidden></span></header>
@@ -214,8 +219,12 @@ let sideOn=false;const startSide=()=>{if(sideOn||!pr)return;sideOn=true;document
 const lg=(u,c)=>u?'<img class="'+(c||"")+'" src="'+esc(u)+'" alt="" referrerpolicy="no-referrer" draggable="false" onload="if(this.naturalWidth<3)this.remove()" onerror="this.remove()">':"";
 let lead=null;
 const S=(h,a)=>{h=+h;a=+a;lead=h>a?"home":a>h?"away":null;return '<span class="g'+(lead==="home"?' w':'')+'">'+h+'</span> – <span class="g'+(lead==="away"?' w':'')+'">'+a+'</span>'};
-const team=(side)=>{const t=(d&&d[side])||{},logo=t.logo||(meta&&meta[side+"_logo"]);
-  return '<div class="t'+(lead===side?' win':'')+'">'+lg(logo)+'<b>'+esc(pr[side])+'</b></div>'};
+const initials=n=>String(n||"").split(/\s+/).filter(w=>w.length>1&&!/^(FC|CF|SC|AFC|AS|SK)$/i.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+const badge=n=>'<span class="tbdg">'+esc(initials(n))+'</span>';
+window.tlErr=i=>{if(i.dataset.alt){i.src=i.dataset.alt;delete i.dataset.alt}else{const w=document.createElement("span");w.className="tbdg";w.textContent=i.dataset.n;i.replaceWith(w)}};
+const team=(side)=>{const t=(d&&d[side])||{},us=[t.logo,meta&&meta[side+"_logo"]].filter((u,i,a)=>u&&a.indexOf(u)===i),nm=initials(pr[side]);
+  const im=us.length?'<img src="'+esc(us[0])+'" alt="" referrerpolicy="no-referrer" draggable="false" data-n="'+esc(nm)+'"'+(us[1]?' data-alt="'+esc(us[1])+'"':"")+' onload="if(this.naturalWidth<3)tlErr(this)" onerror="tlErr(this)">':badge(pr[side]);
+  return '<div class="t'+(lead===side?' win':'')+'">'+im+'<b>'+esc(pr[side])+'</b></div>'};
 const isLive=()=>(d&&LIVE.includes(d.status))||(!!pr.live_status&&!(pr.settled_at));
 // Cotes du marché (Pinnacle) : affichées seulement si l'interrupteur serveur est activé, avant le match, pour un pronostic débloqué
 let oddsFor=null,oddsOk=false,oddsAt=0;
@@ -482,7 +491,7 @@ const FLAGS={
  turkey:'<rect width="90" height="60" fill="#E30A17"/><circle cx="33" cy="30" r="15" fill="#fff"/><circle cx="37.5" cy="30" r="12" fill="#E30A17"/><circle cx="52" cy="30" r="4.5" fill="#fff"/>',
  usa:'<rect width="90" height="60" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>'<rect y="'+(i*60/13).toFixed(2)+'" width="90" height="'+(60/13).toFixed(2)+'" fill="#B22234"/>').join("")+'<rect width="36" height="32.3" fill="#3C3B6E"/>',
  europe:'<rect width="90" height="60" fill="#003399"/>'+Array.from({length:12},(_,i)=>'<circle cx="'+(45+17*Math.sin(i*Math.PI/6)).toFixed(1)+'" cy="'+(30-17*Math.cos(i*Math.PI/6)).toFixed(1)+'" r="2.2" fill="#FFCC00"/>').join(""),
- mexico:'<rect width="30" height="60" fill="#006847"/><rect x="30" width="30" height="60" fill="#fff"/><rect x="60" width="30" height="60" fill="#CE1126"/><circle cx="45" cy="30" r="6" fill="#8C6D3F"/>',
+ mexico:'<rect width="30" height="60" fill="#006847"/><rect x="30" width="30" height="60" fill="#fff"/><rect x="60" width="30" height="60" fill="#CE1126"/>',
  switzerland:'<rect width="90" height="60" fill="#D52B1E"/><rect x="39" y="12" width="12" height="36" fill="#fff"/><rect x="27" y="24" width="36" height="12" fill="#fff"/>',
  austria:'<rect width="90" height="20" fill="#ED2939"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#ED2939"/>',
  denmark:'<rect width="90" height="60" fill="#C60C30"/><rect x="26" width="9" height="60" fill="#fff"/><rect y="25.5" width="90" height="9" fill="#fff"/>',
@@ -494,25 +503,26 @@ const heroBg=l=>{
   const fk=FLAGKEY[lgCountry(l).toLowerCase()],fl=fk?FLAGS[fk]:"";
   const par=/^(spain|england|italy|germany|france|netherlands|belgium|scotland|austria|denmark|sweden|poland)$/.test(fk)?"none":"xMidYMid slice";
   const stripes=Array.from({length:8},(_,i)=>i%2?'':'<rect x="'+(i*45)+'" y="222" width="45" height="78" fill="#fff" opacity=".06"/>').join("");
-  const seats=Array.from({length:14},(_,i)=>'<rect x="'+(i*28-6)+'" y="0" width="14" height="150" fill="#fff" opacity="'+(i%2?.018:.04)+'"/>').join("");
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid slice">'
+  const seats=Array.from({length:14},(_,i)=>'<rect x="'+(i*28-6)+'" y="0" width="14" height="170" fill="#fff" opacity="'+(i%2?.016:.036)+'"/>').join("");
+  const mow=Array.from({length:6},(_,i)=>{const y=[256,266,278,293,311,334][i],h=[10,12,15,18,23,30][i];return i%2?'':'<rect y="'+y+'" width="360" height="'+h+'" fill="#fff" opacity=".07"/>'}).join("");
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" preserveAspectRatio="xMidYMid slice">'
   +'<defs>'
-  +'<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1B6E"/><stop offset=".55" stop-color="#241150"/><stop offset="1" stop-color="#150B35"/></linearGradient>'
-  +'<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F4D25"/><stop offset="1" stop-color="#1B7A38"/></linearGradient>'
-  +'<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>'
-  +'<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-  +'<mask id="m"><rect y="96" width="360" height="150" fill="url(#f)"/></mask>'
-  +'<filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2"/></filter>'
+  +'<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1B6E"/><stop offset=".6" stop-color="#241150"/><stop offset="1" stop-color="#170C3A"/></linearGradient>'
+  +'<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E4A24"/><stop offset="1" stop-color="#1E8A3E"/></linearGradient>'
+  +'<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>'
+  +'<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+  +'<mask id="m"><rect y="104" width="360" height="134" fill="url(#f)"/></mask>'
   +'</defs>'
-  +'<rect width="360" height="320" fill="url(#a)"/>'
-  +'<g opacity="1">'+seats+'</g>'
-  +'<path d="M0 40Q180 10 360 40V112H0Z" fill="#fff" opacity=".035"/>'
-  +'<path d="M0 40Q180 10 360 40" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.5"/>'
-  +'<path d="M0 72Q180 46 360 72" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1"/>'
-  +(fl?'<g mask="url(#m)" filter="url(#bl)"><svg x="0" y="96" width="360" height="150" viewBox="0 0 90 60" preserveAspectRatio="'+par+'" opacity=".42">'+fl+'</svg></g>':'')
-  +'<rect y="262" width="360" height="58" fill="url(#b)"/>'
-  +'<rect y="262" width="360" height="1.5" fill="#fff" opacity=".14"/>'
-  +'<rect width="360" height="320" fill="url(#v)"/></svg>';
+  +'<rect width="360" height="340" fill="url(#a)"/>'
+  +seats
+  +'<path d="M0 42Q180 12 360 42" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.5"/>'
+  +'<path d="M0 74Q180 48 360 74" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1"/>'
+  +(fl?'<g mask="url(#m)"><svg x="0" y="104" width="360" height="134" viewBox="0 0 90 60" preserveAspectRatio="'+par+'" opacity=".34">'+fl+'</svg></g>':'')
+  +'<rect y="252" width="360" height="88" fill="url(#b)"/>'+mow
+  +'<rect y="252" width="360" height="1.5" fill="#fff" opacity=".22"/>'
+  +'<ellipse cx="180" cy="344" rx="84" ry="30" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>'
+  +'<rect x="110" y="252" width="140" height="22" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5"/>'
+  +'<rect width="360" height="340" fill="url(#v)"/></svg>';
   return "url(\"data:image/svg+xml;utf8,"+encodeURIComponent(svg)+"\")"};
 const lgP=(l,round)=>{const m=String(l||"").match(/^(.*?)\s*[\(\[]\s*([^)\]]+?)\s*[\)\]]\s*$/),name=(m?m[1]:String(l||"")).trim(),c=m?(CTRY[m[2].trim()]||m[2].trim()):"",rs=String(round||"").trim(),isN=!/final|round of|play-?off|group|knockout|qualif|\d\/\d/i.test(rs),n=isN?rs.match(/\d+/):null;
   return{c,name,r:n?"Tour "+n[0]:(rs&&!isN?rs:"")}};
