@@ -525,9 +525,9 @@ const heroBg=l=>{
   +'<defs>'
   +'<linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E0A33" stop-opacity=".62"/><stop offset=".45" stop-color="#0E0A33" stop-opacity=".5"/><stop offset=".72" stop-color="#0E0A33" stop-opacity=".42"/><stop offset="1" stop-color="#0E0A33" stop-opacity=".72"/></linearGradient>'
   +'<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-  +'<mask id="m"><rect y="100" width="360" height="140" fill="url(#f)"/></mask>'
+  +'<filter id="b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14"/></filter><mask id="m"><rect y="100" width="360" height="140" fill="url(#f)"/></mask>'
   +'</defs>'
-  +(fl?'<g mask="url(#m)"><svg x="0" y="100" width="360" height="140" viewBox="0 0 90 60" preserveAspectRatio="'+par+'" opacity=".26">'+fl+'</svg></g>':'')
+  +(fl?'<g mask="url(#m)"><g filter="url(#b)"><svg x="0" y="100" width="360" height="140" viewBox="0 0 90 60" preserveAspectRatio="'+par+'" opacity=".26">'+fl+'</svg></g></g>':'')
   +'<rect width="360" height="340" fill="url(#o)"/></svg>';
   return "url(\"data:image/svg+xml;utf8,"+encodeURIComponent(svg)+"\")"};
 const lgP=(l,round)=>{const m=String(l||"").match(/^(.*?)\s*[\(\[]\s*([^)\]]+?)\s*[\)\]]\s*$/),name=(m?m[1]:String(l||"")).trim(),c=m?(CTRY[m[2].trim()]||m[2].trim()):"",rs=String(round||"").trim(),isN=!/final|round of|play-?off|group|knockout|qualif|\d\/\d/i.test(rs),n=isN?rs.match(/\d+/):null;
