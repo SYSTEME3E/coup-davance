@@ -221,9 +221,14 @@ let lead=null;
 const S=(h,a)=>{h=+h;a=+a;lead=h>a?"home":a>h?"away":null;return '<span class="g'+(lead==="home"?' w':'')+'">'+h+'</span> – <span class="g'+(lead==="away"?' w':'')+'">'+a+'</span>'};
 const initials=n=>String(n||"").split(/\s+/).filter(w=>w.length>1&&!/^(FC|CF|SC|AFC|AS|SK)$/i.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
 const badge=n=>'<span class="tbdg">'+esc(initials(n))+'</span>';
-window.tlErr=i=>{if(i.dataset.alt){i.src=i.dataset.alt;delete i.dataset.alt}else{const w=document.createElement("span");w.className="tbdg";w.textContent=i.dataset.n;i.replaceWith(w)}};
-const team=(side)=>{const t=(d&&d[side])||{},us=[t.logo,meta&&meta[side+"_logo"]].filter((u,i,a)=>u&&a.indexOf(u)===i),nm=initials(pr[side]);
-  const im=us.length?'<img src="'+esc(us[0])+'" alt="" referrerpolicy="no-referrer" draggable="false" data-n="'+esc(nm)+'"'+(us[1]?' data-alt="'+esc(us[1])+'"':"")+' onload="if(this.naturalWidth<3)tlErr(this)" onerror="tlErr(this)">':badge(pr[side]);
+window.tlErr=i=>{let a=[];try{a=JSON.parse(i.dataset.alt||"[]")}catch(e){}
+  if(a.length){i.dataset.alt=JSON.stringify(a.slice(1));i.src=a[0];return}
+  if(!i.dataset.r&&i.dataset.u0){i.dataset.r="1";i.referrerPolicy="strict-origin-when-cross-origin";i.src=i.dataset.u0+(i.dataset.u0.indexOf("?")<0?"?":"&")+"r=1";return}
+  const w=document.createElement("span");w.className="tbdg";w.textContent=i.dataset.n;i.replaceWith(w)};
+let SSF=null;
+const team=(side)=>{const t=(d&&d[side])||{};let sm=null;try{sm=SSR&&typeof ssMatch==="function"?ssMatch(SSR):null}catch(e){}
+  const k=side==="home"?"hl":"al",us=[t.logo,meta&&meta[side+"_logo"],sm&&sm[k],SSF&&SSF[k]].filter((u,i,a)=>u&&a.indexOf(u)===i),nm=initials(pr[side]);
+  const im=us.length?'<img src="'+esc(us[0])+'" alt="" referrerpolicy="no-referrer" draggable="false" data-n="'+esc(nm)+'" data-u0="'+esc(us[0])+'" data-alt="'+esc(JSON.stringify(us.slice(1)))+'" onload="if(this.naturalWidth<3)tlErr(this)" onerror="tlErr(this)">':badge(pr[side]);
   return '<div class="t'+(lead===side?' win':'')+'">'+im+'<b>'+esc(pr[side])+'</b></div>'};
 const isLive=()=>(d&&LIVE.includes(d.status))||(!!pr.live_status&&!(pr.settled_at));
 // Cotes du marché (Pinnacle) : affichées seulement si l'interrupteur serveur est activé, avant le match, pour un pronostic débloqué
@@ -391,7 +396,7 @@ const syncLive=async o=>{
   let src=[ln,fl,fd].find(hasSc)||ln||fl||fd;
   if(!hasSc(src)){const t=await liveTbl();if(t)src=Object.assign({},src||{},t)}
   return applyLive(src&&(src.live||hasSc(src))?src:null)};
-const ssLoad=async(fresh)=>{if(!pr)return;if(fresh)FIND.p=null;let o=null;try{o=await ssFind()}catch(e){}let ch=false;if(o&&o.r){SSR=o.r;ch=true}if(await syncLive(o||{}))ch=true;if(ch)draw()};
+const ssLoad=async(fresh)=>{if(!pr)return;if(fresh)FIND.p=null;let o=null;try{o=await ssFind()}catch(e){}let ch=false;if(o&&o.f&&o.f!==SSF){SSF=o.f;ch=true}if(o&&o.r){SSR=o.r;ch=true}if(await syncLive(o||{}))ch=true;if(ch)draw()};
 // ---- Numéro de tour : donnée du match chez SportScore, à défaut journées jouées + 1 d'après le classement (championnats nationaux) ----
 let RND=null,rndFor=null;
 const rndNum=v=>{if(v==null)return null;if(typeof v==="object")v=ssPick(v,["round","number","name","value"]);const t=String(v==null?"":v);
