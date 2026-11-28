@@ -124,7 +124,7 @@ async function ssToday(date,force){
   else if(age>3e5&&!_ssBusy){_ssBusyD=d;_ssBusy=ssFetchDay(d).catch(()=>{}).finally(()=>{_ssBusy=null})} // copie un peu ancienne : affichée tout de suite, rafraîchie en arrière-plan
   return d===today?ssMerge([_ssDay.v,await ssLive()]):_ssDay.v}
 // ---- Rapprochement des noms d'équipes entre deux sources ----
-const SS_STOP=new Set("fc ec sc cr ac as fr fbpa cf afc club de da do dos del la le les the paulista and".split(" "));
+const SS_STOP=new Set("fc ec sc cr ac as fr fbpa cf afc club de da do dos del la le les the paulista and se sp deportivo".split(" "));
 const ssToks=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\brb\b/g,"red bull").replace(/\binternazionale\b/g,"inter").replace(/\bmilano\b/g,"milan").replace(/\bman\b/g,"manchester").replace(/\butd\b/g,"united").replace(/\bmunchen\b/g,"munich").replace(/\bkoln\b/g,"cologne").replace(/\bpsg\b/g,"paris saint germain").replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(t=>t&&t.length>1&&!SS_STOP.has(t));
 const ssSameTeam=(a,b)=>{const A=ssToks(a),B=ssToks(b);if(!A.length||!B.length)return false;const i=A.filter(t=>B.includes(t)).length;return i>0&&(i===A.length||i===B.length||i/new Set(A.concat(B)).size>=0.5)};
 // x et y : {home, away, t (ms)} ; hrs = écart d'heure de début toléré
