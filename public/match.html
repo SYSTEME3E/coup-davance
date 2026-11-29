@@ -471,7 +471,8 @@ const SLUG={"premier league":"english-premier-league","english premier league":"
 const SLUGC={"serie a|brazil":"brazilian-serie-a","serie a|italy":"italian-serie-a","premier league|england":"english-premier-league","la liga|spain":"spanish-la-liga","ligue 1|france":"french-ligue-1","bundesliga|germany":"bundesliga","eredivisie|netherlands":"dutch-eredivisie","championship|england":"english-championship","primeira liga|portugal":"portuguese-primeira-liga","mls|usa":"united-states-major-league-soccer","mls|united states":"united-states-major-league-soccer"};
 // Le nom de la ligue arrive sous la forme « La Liga (Spain) » : on sépare le nom et le pays avant de chercher
 const leagueSlug=l=>{const raw=String(l||""),m=raw.match(/^(.*?)\s*[\(\[]\s*([^)\]]+?)\s*[\)\]]\s*$/),name=nrm(m?m[1]:raw),ctry=nrm(m?m[2]:"");
-  return SLUGC[name+"|"+ctry]||SLUG[name]||SLUG[nrm(raw)]||(m?null:SLUG[nrm(raw.replace(/\s*-\s*.*$/,""))])||null};
+  return SLUGC[name+"|"+ctry]||SLUG[name]||SLUG[nrm(raw)]||(m?null:SLUG[nrm(raw.replace(/\s*-\s*.*$/,""))])||(m?null:nrm(raw).replace(/ /g,"-"))||null};
+// Petits championnats (matchs créés d'après SportScore, ex. « Japanese J2 League ») : SportScore nomme la compétition en minuscules avec des tirets
 let stFor=null;
 const stand=async()=>{
   const el=$("cl"),card=m=>{el.innerHTML='<div class="h2c"><h2>Classement</h2><p class="note">'+m+'</p></div>'};
@@ -480,7 +481,7 @@ const stand=async()=>{
   const slug=leagueSlug(pr.league);
   if(!slug){card("Classement non disponible pour cette compétition.");return}
   card("Chargement…");
-  let d;try{d=await SS("standings",{slug})}catch(e){stFor=null;card("Données indisponibles pour le moment.");return}
+  let d;try{d=await SS("standings",{slug})}catch(e){stFor=null;card(/not found|no current season/i.test(String((e&&e.message)||e))?"Classement non disponible pour cette compétition.":"Données indisponibles pour le moment.");return}
   const isT=x=>sameTeam(x.team,pr.home)||sameTeam(x.team,pr.away);
   const use=(Array.isArray(d.tables)?d.tables:[]).filter(g=>(g.rows||[]).some(isT));
   if(!use.length){card("Classement non disponible pour ce match.");return}
